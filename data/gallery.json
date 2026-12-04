@@ -1,0 +1,196 @@
+{
+ "synthetic": true,
+ "cases": [
+  {
+   "name": "blank_60mm",
+   "status": "withheld",
+   "category": "markers_insufficient",
+   "message": "Only 0 board markers were detected; at least 4 are required. No dimension is reported. Reframe the photo so the reference markers are visible, sharp, and unobstructed.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/blank_60mm.png"
+  },
+  {
+   "name": "blurred_60mm",
+   "status": "withheld",
+   "category": "markers_insufficient",
+   "message": "Only 0 board markers were detected; at least 4 are required. No dimension is reported. Reframe the photo so the reference markers are visible, sharp, and unobstructed.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/blurred_60mm.png"
+  },
+  {
+   "name": "cropped_60mm",
+   "status": "withheld",
+   "category": "markers_ill_spread",
+   "message": "Detected markers cover 5992.0 mm^2 with a minor spread of 28.0 mm. That is too small or too close to a single line to support a plane. No dimension is reported. Include markers from opposite sides of the board.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/cropped_60mm.png"
+  },
+  {
+   "name": "distorted_60mm",
+   "status": "measured",
+   "category": null,
+   "message": "Measured 60.0 mm [59.3, 60.8] mm. The interval varies the declared click, marker-corner, and scale bounds. It is conditional on the coplanarity attestation and the declared distortion model. It is not a certified tolerance.",
+   "label": "60.0 mm [59.3, 60.8] mm",
+   "distance_mm": 60.0,
+   "interval_mm": {
+    "high": 60.8,
+    "low": 59.3
+   },
+   "exit_code": 0,
+   "image": "data/gallery/distorted_60mm.png"
+  },
+  {
+   "name": "distorted_undeclared",
+   "status": "withheld",
+   "category": "calibration_residual",
+   "message": "Marker residuals are above the calibration bound (fit RMS 0.74 mm, check RMS 0.82 mm, limits 0.35 mm RMS and 0.50 mm on a corner). No dimension is reported. Confirm the board version, focus, and the declared distortion.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/distorted_undeclared.png"
+  },
+  {
+   "name": "lowres_60mm",
+   "status": "measured",
+   "category": null,
+   "message": "Measured 60.0 mm [58.8, 61.1] mm. The interval varies the declared click, marker-corner, and scale bounds. It is conditional on the coplanarity attestation and the declared distortion model. It is not a certified tolerance.",
+   "label": "60.0 mm [58.8, 61.1] mm",
+   "distance_mm": 60.0,
+   "interval_mm": {
+    "high": 61.1,
+    "low": 58.8
+   },
+   "exit_code": 0,
+   "image": "data/gallery/lowres_60mm.png"
+  },
+  {
+   "name": "malformed_image",
+   "status": "rejected",
+   "category": "image_malformed",
+   "message": "Image must be a PNG or JPEG. The file magic bytes were not recognized.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 1,
+   "image": null
+  },
+  {
+   "name": "missing_points",
+   "status": "rejected",
+   "category": "schema_invalid",
+   "message": "Request needs board_id, board_file, and image.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 1,
+   "image": null
+  },
+  {
+   "name": "nonfinite",
+   "status": "rejected",
+   "category": "nonfinite_point",
+   "message": "A coordinate or tolerance is not a finite JSON number ([json.exception.out_of_range.406] number overflow parsing '1e309'). Replace it with a finite pixel coordinate.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 1,
+   "image": null
+  },
+  {
+   "name": "oblique_60mm",
+   "status": "measured",
+   "category": null,
+   "message": "Measured 60.0 mm [59.2, 60.8] mm. The interval varies the declared click, marker-corner, and scale bounds. It is conditional on the coplanarity attestation and the declared distortion model. It is not a certified tolerance.",
+   "label": "60.0 mm [59.2, 60.8] mm",
+   "distance_mm": 60.0,
+   "interval_mm": {
+    "high": 60.8,
+    "low": 59.2
+   },
+   "exit_code": 0,
+   "image": "data/gallery/oblique_60mm.png"
+  },
+  {
+   "name": "oblique_steep_60mm",
+   "status": "measured",
+   "category": null,
+   "message": "Measured 60.0 mm [59.0, 61.0] mm. The interval varies the declared click, marker-corner, and scale bounds. It is conditional on the coplanarity attestation and the declared distortion model. It is not a certified tolerance.",
+   "label": "60.0 mm [59.0, 61.0] mm",
+   "distance_mm": 60.0,
+   "interval_mm": {
+    "high": 61.0,
+    "low": 59.0
+   },
+   "exit_code": 0,
+   "image": "data/gallery/oblique_steep_60mm.png"
+  },
+  {
+   "name": "outside_board",
+   "status": "withheld",
+   "category": "point_outside_valid_region",
+   "message": "Endpoint 'a' maps outside the convex hull of the markers used to fit the plane. MVP does not extrapolate. No dimension is reported. Move both points inside the marker outline.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/outside_board.png"
+  },
+  {
+   "name": "rotated_60mm",
+   "status": "measured",
+   "category": null,
+   "message": "Measured 60.0 mm [59.3, 60.8] mm. The interval varies the declared click, marker-corner, and scale bounds. It is conditional on the coplanarity attestation and the declared distortion model. It is not a certified tolerance.",
+   "label": "60.0 mm [59.3, 60.8] mm",
+   "distance_mm": 60.0,
+   "interval_mm": {
+    "high": 60.8,
+    "low": 59.3
+   },
+   "exit_code": 0,
+   "image": "data/gallery/rotated_60mm.png"
+  },
+  {
+   "name": "top_row_60mm",
+   "status": "withheld",
+   "category": "markers_ill_spread",
+   "message": "Detected markers cover 5992.0 mm^2 with a minor spread of 28.0 mm. That is too small or too close to a single line to support a plane. No dimension is reported. Include markers from opposite sides of the board.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/top_row_60mm.png"
+  },
+  {
+   "name": "two_markers_60mm",
+   "status": "withheld",
+   "category": "markers_insufficient",
+   "message": "Only 2 board markers were detected; at least 4 are required. No dimension is reported. Reframe the photo so the reference markers are visible, sharp, and unobstructed.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/two_markers_60mm.png"
+  },
+  {
+   "name": "unattested",
+   "status": "withheld",
+   "category": "coplanarity_not_attested",
+   "message": "The operator did not attest that both points lie on the same plane as the reference board. No dimension is reported. Set coplanar_attestation to true only after that check, then run the measurement again.",
+   "label": "",
+   "distance_mm": null,
+   "interval_mm": null,
+   "exit_code": 2,
+   "image": "data/gallery/unattested.png"
+  }
+ ]
+}
