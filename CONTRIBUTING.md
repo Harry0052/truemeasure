@@ -5,13 +5,11 @@ The supported build is the one in the README: Ubuntu 24.04, g++ 13, CMake, Ninja
 Before sending a change:
 
 ```bash
-clang-format --dry-run -Werror src/*.cpp include/truemeasure/*.hpp tests/test_main.cpp
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
-cmake --build build
-ctest --test-dir build --output-on-failure
+make lint
+make test
 ```
 
-A sanitizer build is available with `-DTRUEMEASURE_SANITIZERS=ON`. Use a separate build directory.
+A sanitizer build is available with `make sanitize`.
 
 Regenerate fixtures only with `python3 tools/generate_fixtures.py` on OpenCV 4.6, and commit the images together with `fixtures/manifest.json`. Do not fetch photographs into the tree. Do not add credentials, access tokens, or personal data. Bench photos need an explicit redistribution note before they can be added.
 
