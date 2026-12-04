@@ -9,7 +9,7 @@
 - `docs/overlap.md`
 - `docs/project-contract.md`
 - `docs/research/p01_opencv_probe.py`
-- `docs/grokbot-progress.md`
+- `docs/history/grokbot-progress.md`
 
 **Commands and results:**
 

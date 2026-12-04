@@ -77,3 +77,7 @@ The highest detected marker id is withheld from the fit and used only as a resid
 ## Rounding
 
 The distance is rounded to the nearest 0.1 mm. Interval ends are rounded outward so the published interval contains the unrounded one. Annotation text, the JSON `label`, and the human summary use that same formatting. Residuals in `calibration` are diagnostic and are stored to 0.01 mm.
+
+## Optional request field: `calibration_gate_mm`
+
+`{"rms": <mm>, "corner": <mm>}` replaces the default calibration gate (0.35 mm RMS, 0.50 mm on any corner) for that request. Both values must be finite, positive, and at most 1.5 mm and 3.0 mm; anything else is rejected as `schema_invalid`. Board files may now declare dictionary `DICT_4X4_50` or `DICT_6X6_250`.
