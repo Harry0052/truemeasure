@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement that fits the project's stated scope.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation, not only the solution you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data and validation
+      description: Which openly licensed data would this use, and how could the result be checked against ground truth?

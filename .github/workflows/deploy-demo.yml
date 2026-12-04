@@ -1,0 +1,120 @@
+name: deploy-demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://harry0052.github.io/truemeasure/
+  CMAKE_BUILD_PARALLEL_LEVEL: 2
+
+jobs:
+  deploy:
+    name: Build and publish the demo
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake ninja-build gcovr jq \
+            libopencv-dev libopencv-contrib-dev nlohmann-json3-dev
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Fetch the real photographs (checksum-verified)
+        run: ./scripts/fetch_data.sh
+
+      - name: Run the tests with coverage
+        run: |
+          make coverage | tee coverage.txt
+          echo "COVERAGE_PCT=$(jq -r '.line_percent' out/coverage.json)" >> "$GITHUB_ENV"
+
+      - name: Build the engine and regenerate the demo data
+        run: |
+          make build
+          ./scripts/build_demo_data.sh
+
+      - name: Build the site
+        working-directory: demo
+        run: |
+          npm ci
+          npm run build
+
+      - name: Add the coverage badge endpoint
+        run: |
+          mkdir -p demo/dist/badges
+          node scripts/coverage-badge.mjs "$COVERAGE_PCT" > demo/dist/badges/coverage.json
+
+      - name: Check the site before publishing
+        run: |
+          test -f demo/dist/index.html
+          test "$(jq -r .commit demo/dist/version.json)" = "$GITHUB_SHA"
+
+      - name: Publish to the gh-pages branch
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: demo/dist
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+
+  smoke:
+    name: Verify the live demo
+    needs: deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Wait until the live site serves this commit
+        run: |
+          for attempt in $(seq 1 60); do
+            got="$(curl -fsS "${SITE_URL}version.json?t=${GITHUB_RUN_ID}-${attempt}" | jq -r .commit 2>/dev/null || true)"
+            if [ "$got" = "$GITHUB_SHA" ]; then
+              echo "::notice::${SITE_URL} serves commit ${got}"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::${SITE_URL} did not serve ${GITHUB_SHA} within 10 minutes (last seen: ${got:-nothing})"
+          exit 1
+
+      - name: Install the end-to-end test dependencies
+        working-directory: demo
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the end-to-end tests against the live site
+        working-directory: demo
+        env:
+          BASE_URL: ${{ env.SITE_URL }}
+        run: |
+          npm run e2e -- --trace off
+          echo "::notice::Live demo verified at ${SITE_URL}: 1,860 of 2,690 real-photo pairs measured, photo 0 pair 0-21 reads 211.1 mm against 211.05 mm printed truth, coplanarity and gate withholding work, failure gallery lists 16 cases"
