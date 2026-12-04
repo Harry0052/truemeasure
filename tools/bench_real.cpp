@@ -113,6 +113,7 @@ int main(int argc, char **argv) {
       {"schema", "truemeasure.real_bench"},
       {"engine_version", TRUEMEASURE_VERSION},
       {"opencv", CV_VERSION},
+      {"intrinsics", json{{"fx", kFx}, {"fy", kFy}, {"cx", kCx}, {"cy", kCy}}},
       {"tolerances",
        json{{"marker_corner_px", corner_tol}, {"scale_mm", scale_tol}, {"endpoint_click_px", 1.0}}},
       {"board", json{{"id", "charuco-5x7-6x6_250"},
@@ -215,6 +216,12 @@ int main(int argc, char **argv) {
       }
     photo["seed_pair"] = json::array({sa, sb});
     photo["pairs"] = json::array();
+    for (std::size_t a = 0; a < truth.size(); ++a)
+      for (std::size_t b = a + 1; b < truth.size(); ++b)
+        photo["pairs"].push_back(
+            {static_cast<int>(a), static_cast<int>(b),
+             round_to(std::hypot(truth[a].x - truth[b].x, truth[a].y - truth[b].y), 3),
+             json::object()});
 
     for (const auto &profile : profiles) {
       const fs::path req_path = work / (std::to_string(n) + "_" + profile.name + ".json");
@@ -251,6 +258,7 @@ int main(int argc, char **argv) {
       }
       photo[profile.name] = prof;
       auto &ag = agg[profile.name];
+      std::size_t pair_index = 0;
       for (std::size_t a = 0; a < truth.size(); ++a)
         for (std::size_t b = a + 1; b < truth.size(); ++b) {
           const double d_true = std::hypot(truth[a].x - truth[b].x, truth[a].y - truth[b].y);
@@ -277,12 +285,16 @@ int main(int argc, char **argv) {
           } else {
             cell = r.category;
           }
-          if (profile.name == "strict") {
-            photo["pairs"].push_back(
-                {static_cast<int>(a), static_cast<int>(b), round_to(d_true, 3), json::object()});
-          }
-          photo["pairs"].back()[3][profile.name] = cell;
+          photo["pairs"][pair_index++][3][profile.name] = cell;
         }
+    }
+    if (n == 0) {
+      BatchMeasurer unattested(work / "0_bench.json");
+      const Result held =
+          unattested.measure({{"a", cc[0].x, cc[0].y}, {"b", cc[1].x, cc[1].y}}, false);
+      doc["unattested"] = {{"status", status_name(held.status)},
+                           {"category", held.category},
+                           {"message", held.message}};
     }
     doc["photos"].push_back(photo);
     std::cerr << "photo " << n << ": corners " << cids.size() << "\n";

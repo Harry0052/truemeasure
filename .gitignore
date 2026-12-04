@@ -13,3 +13,4 @@ demo/public/data/
 demo/test-results/
 demo/playwright-report/
 coverage/
+build-cov/
