@@ -56,9 +56,26 @@ export async function fetchJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+// Browsers can block storage (strict privacy settings, sandboxed frames). The page must still render.
+function readStoredTheme(): string | null {
+  try {
+    return localStorage.getItem('theme');
+  } catch {
+    return null;
+  }
+}
+
+function storeTheme(theme: string): void {
+  try {
+    localStorage.setItem('theme', theme);
+  } catch {
+    // Not saved; the choice still applies to this visit.
+  }
+}
+
 function themeToggle(): HTMLButtonElement {
   const root = document.documentElement;
-  const stored = localStorage.getItem('theme');
+  const stored = readStoredTheme();
   if (stored === 'light' || stored === 'dark') root.dataset.theme = stored;
   const isDark = (): boolean =>
     root.dataset.theme
@@ -71,7 +88,7 @@ function themeToggle(): HTMLButtonElement {
   button.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
     root.dataset.theme = next;
-    localStorage.setItem('theme', next);
+    storeTheme(next);
     paint();
     window.dispatchEvent(new Event('themechange')); // charts listen and repaint with the new tokens
   });

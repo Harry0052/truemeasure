@@ -80,3 +80,17 @@ test('usable at phone width', async ({ page }) => {
   );
   expect(overflow, 'horizontal overflow in px').toBeLessThanOrEqual(1);
 });
+
+test('still renders when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Access is denied for this document.', 'SecurityError');
+      },
+    });
+  });
+  await page.goto('./');
+  await expect(page.locator('h1')).toBeVisible();
+  await page.getByRole('button', { name: /theme/i }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', /^(light|dark)$/);
+});
