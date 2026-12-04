@@ -14,3 +14,7 @@ demo/test-results/
 demo/playwright-report/
 coverage/
 build-cov/
+
+# Local runs of the workflow steps
+coverage.txt
+release-artifacts/
