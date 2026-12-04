@@ -45,6 +45,7 @@ coverage:
 	cmake -S . -B build-cov -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=g++ -DTRUEMEASURE_COVERAGE=ON
 	cmake --build build-cov -j$(JOBS)
 	ctest --test-dir build-cov --output-on-failure
+	mkdir -p out
 	gcovr -r . --filter 'src/' --filter 'include/' --txt-summary --json-summary out/coverage.json build-cov
 
 clean:
