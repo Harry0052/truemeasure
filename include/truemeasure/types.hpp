@@ -16,6 +16,8 @@ inline constexpr double kMinMinorExtentMm = 50.0;
 inline constexpr double kMaxFitRmsMm = 0.35;
 inline constexpr double kMaxCheckRmsMm = 0.35;
 inline constexpr double kMaxCornerResidualMm = 0.50;
+inline constexpr double kMaxGateRmsMm = 1.5;
+inline constexpr double kMaxGateCornerMm = 3.0;
 inline constexpr double kRegionSlackMm = 0.5;
 inline constexpr int kDistanceDecimals = 1;
 inline constexpr int kMaxEdgePx = 4096;
@@ -59,6 +61,8 @@ struct Request {
   double scale_tolerance_mm = 0;
   double click_tolerance_px = 0;
   double marker_corner_tolerance_px = 0;
+  double fit_rms_gate_mm = kMaxFitRmsMm;
+  double corner_gate_mm = kMaxCornerResidualMm;
   std::string request_sha256;
   std::string image_sha256;
   std::string board_sha256;

@@ -195,10 +195,12 @@ bool load_board(const std::filesystem::path &path, const std::string &bytes, Boa
   board.board_id = parsed.value("board_id", "");
   board.units = parsed.value("units", "");
   board.dictionary = parsed.value("dictionary", "");
-  if (board.board_id.empty() || board.units != "millimetre" || board.dictionary != "DICT_4X4_50") {
+  if (board.board_id.empty() || board.units != "millimetre" ||
+      (board.dictionary != "DICT_4X4_50" && board.dictionary != "DICT_6X6_250")) {
     category = "schema_invalid";
     message =
-        "Board must declare units millimetre, dictionary DICT_4X4_50, and a board id. Path: " +
+        "Board must declare units millimetre, dictionary DICT_4X4_50 or DICT_6X6_250, and a board "
+        "id. Path: " +
         path.string();
     return false;
   }
@@ -370,6 +372,25 @@ bool load_request_json(const std::string &bytes, Request &request, std::string &
     message = "Tolerances must be finite and inside the supported bounds (scale <= 25 mm, click "
               "<= 40 px, marker corner <= 5 px).";
     return false;
+  }
+  if (parsed.contains("calibration_gate_mm")) {
+    const auto &gate = parsed["calibration_gate_mm"];
+    if (!gate.is_object() || !finite_number(gate.value("rms", json())) ||
+        !finite_number(gate.value("corner", json()))) {
+      category = "schema_invalid";
+      message = "calibration_gate_mm must be an object with finite rms and corner limits.";
+      return false;
+    }
+    const double rms = gate["rms"].get<double>();
+    const double corner = gate["corner"].get<double>();
+    if (rms <= 0 || corner <= 0 || rms > kMaxGateRmsMm || corner > kMaxGateCornerMm) {
+      category = "schema_invalid";
+      message = "calibration_gate_mm limits must be positive and at most 1.5 mm RMS and 3 mm on "
+                "a corner.";
+      return false;
+    }
+    request.fit_rms_gate_mm = rms;
+    request.corner_gate_mm = corner;
   }
   request.scale_tolerance_mm = *scale;
   request.click_tolerance_px = *click;
@@ -647,7 +668,14 @@ Residual residuals_of(const cv::Mat &homography, const std::vector<cv::Point2f> 
   return residual;
 }
 
-Result measure_loaded(const Request &request, const Board &board, const cv::Mat &image) {
+struct DetectCache {
+  bool valid = false;
+  std::vector<std::vector<cv::Point2f>> corners;
+  std::vector<int> ids;
+};
+
+Result measure_loaded(const Request &request, const Board &board, const cv::Mat &image,
+                      DetectCache *cache = nullptr) {
   Result result = withheld("internal", "");
   copy_identity(result, request);
   result.uncertainty_method =
@@ -678,12 +706,23 @@ Result measure_loaded(const Request &request, const Board &board, const cv::Mat 
   for (const auto &marker : board.markers) {
     by_id.emplace(marker.id, marker);
   }
-  auto dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_4X4_50);
+  auto dictionary = cv::aruco::getPredefinedDictionary(
+      board.dictionary == "DICT_6X6_250" ? cv::aruco::DICT_6X6_250 : cv::aruco::DICT_4X4_50);
   auto parameters = cv::aruco::DetectorParameters::create();
   parameters->cornerRefinementMethod = cv::aruco::CORNER_REFINE_SUBPIX;
   std::vector<std::vector<cv::Point2f>> corners;
   std::vector<int> ids;
-  cv::aruco::detectMarkers(image, dictionary, corners, ids, parameters);
+  if (cache != nullptr && cache->valid) {
+    corners = cache->corners;
+    ids = cache->ids;
+  } else {
+    cv::aruco::detectMarkers(image, dictionary, corners, ids, parameters);
+    if (cache != nullptr) {
+      cache->corners = corners;
+      cache->ids = ids;
+      cache->valid = true;
+    }
+  }
 
   std::vector<Correspondence> detected;
   std::set<int> seen;
@@ -832,14 +871,15 @@ Result measure_loaded(const Request &request, const Board &board, const cv::Mat 
   const Residual check_residual = residuals_of(homography, check_image, check_board);
   result.rms_residual_mm = round_hundredth(fit_residual.rms);
   result.check_residual_mm = round_hundredth(check_residual.rms);
-  if (fit_residual.rms > kMaxFitRmsMm || check_residual.rms > kMaxCheckRmsMm ||
-      fit_residual.max > kMaxCornerResidualMm || check_residual.max > kMaxCornerResidualMm) {
+  if (fit_residual.rms > request.fit_rms_gate_mm || check_residual.rms > request.fit_rms_gate_mm ||
+      fit_residual.max > request.corner_gate_mm || check_residual.max > request.corner_gate_mm) {
     Result held = withheld(
         "calibration_residual",
         "Marker residuals are above the calibration bound (fit RMS " +
             format_fixed(fit_residual.rms, 2) + " mm, check RMS " +
-            format_fixed(check_residual.rms, 2) + " mm, limits " + format_fixed(kMaxFitRmsMm, 2) +
-            " mm RMS and " + format_fixed(kMaxCornerResidualMm, 2) +
+            format_fixed(check_residual.rms, 2) + " mm, limits " +
+            format_fixed(request.fit_rms_gate_mm, 2) + " mm RMS and " +
+            format_fixed(request.corner_gate_mm, 2) +
             " mm on a corner). No dimension is reported. Confirm the board version, focus, and "
             "the declared distortion.");
     held.detected_ids = result.detected_ids;
@@ -1031,33 +1071,57 @@ Result measure_request(const std::filesystem::path &request_path) {
   }
 }
 
-Result measure_request_overridden(const std::filesystem::path &request_path,
-                                  const std::vector<RequestPoint> &points, bool coplanar) {
+struct BatchMeasurer::Impl {
+  Loaded loaded;
+  DetectCache cache;
+};
+
+BatchMeasurer::BatchMeasurer(const std::filesystem::path &request_path) : impl_(new Impl) {
   try {
-    Loaded loaded = load_all(request_path);
-    if (!loaded.ok) {
-      return loaded.error;
-    }
+    impl_->loaded = load_all(request_path);
+  } catch (const std::exception &error) {
+    impl_->loaded.ok = false;
+    impl_->loaded.error = rejected("internal", error.what());
+    impl_->loaded.error.status = Status::Internal;
+  }
+}
+
+BatchMeasurer::~BatchMeasurer() = default;
+
+bool BatchMeasurer::ok() const {
+  return impl_->loaded.ok;
+}
+
+const Result &BatchMeasurer::load_error() const {
+  return impl_->loaded.error;
+}
+
+Result BatchMeasurer::measure(const std::vector<RequestPoint> &points, bool coplanar) {
+  if (!impl_->loaded.ok) {
+    return impl_->loaded.error;
+  }
+  Request request = impl_->loaded.value.request;
+  request.points = points;
+  request.coplanar_attestation = coplanar;
+  try {
     if (points.size() != 2) {
       return rejected("schema_invalid", "The viewer needs exactly two points.");
     }
-    loaded.value.request.points = points;
-    loaded.value.request.coplanar_attestation = coplanar;
+    const cv::Mat &image = impl_->loaded.value.image;
     for (const auto &point : points) {
       if (!std::isfinite(point.x) || !std::isfinite(point.y)) {
         Result bad = rejected("nonfinite_point", "A viewer point is not finite.");
-        copy_identity(bad, loaded.value.request);
+        copy_identity(bad, request);
         return bad;
       }
-      if (point.x < 0 || point.y < 0 || point.x >= loaded.value.image.cols ||
-          point.y >= loaded.value.image.rows) {
+      if (point.x < 0 || point.y < 0 || point.x >= image.cols || point.y >= image.rows) {
         Result bad = rejected("point_outside_image",
                               "A viewer point is outside the photograph. Click inside the image.");
-        copy_identity(bad, loaded.value.request);
+        copy_identity(bad, request);
         return bad;
       }
     }
-    return measure_loaded(loaded.value.request, loaded.value.board, loaded.value.image);
+    return measure_loaded(request, impl_->loaded.value.board, image, &impl_->cache);
   } catch (const cv::Exception &error) {
     Result result =
         rejected("internal", std::string("OpenCV error during measurement: ") + error.what());
@@ -1068,6 +1132,12 @@ Result measure_request_overridden(const std::filesystem::path &request_path,
     result.status = Status::Internal;
     return result;
   }
+}
+
+Result measure_request_overridden(const std::filesystem::path &request_path,
+                                  const std::vector<RequestPoint> &points, bool coplanar) {
+  BatchMeasurer measurer(request_path);
+  return measurer.measure(points, coplanar);
 }
 
 std::string result_to_json(const Result &result) {

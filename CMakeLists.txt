@@ -33,12 +33,15 @@ add_executable(truemeasure src/cli.cpp)
 target_link_libraries(truemeasure PRIVATE truemeasure_core)
 target_compile_options(truemeasure PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
+add_executable(truemeasure_bench_real tools/bench_real.cpp)
+target_link_libraries(truemeasure_bench_real PRIVATE truemeasure_core)
+
 add_executable(truemeasure_tests tests/test_main.cpp)
 target_link_libraries(truemeasure_tests PRIVATE truemeasure_core)
 target_compile_options(truemeasure_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 if(TRUEMEASURE_SANITIZERS)
-  foreach(target truemeasure_core truemeasure truemeasure_tests)
+  foreach(target truemeasure_core truemeasure truemeasure_bench_real truemeasure_tests)
     target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
     target_link_options(${target} PRIVATE -fsanitize=address,undefined)
   endforeach()

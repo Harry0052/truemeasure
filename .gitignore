@@ -6,3 +6,10 @@ cmake-build-*/
 .cache/
 *.user
 compile_commands.json
+data/real/*.png
+node_modules/
+demo/dist/
+demo/public/data/
+demo/test-results/
+demo/playwright-report/
+coverage/
