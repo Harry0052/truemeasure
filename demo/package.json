@@ -1,0 +1,24 @@
+{
+  "name": "truemeasure-demo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build && node scripts/write-version.mjs dist",
+    "preview": "vite preview",
+    "e2e": "playwright test",
+    "screenshot": "node scripts/screenshot.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

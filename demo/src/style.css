@@ -1,0 +1,494 @@
+/*
+ * Shared demo design system. Tokens first, components after.
+ * Chart colours are a validated colour-blind-safe palette: use --series-1..8 IN THIS ORDER (never
+ * cycle or reorder), --seq-* for one-hue magnitude ramps, --div-* for diverging scales, and the
+ * status colours only for state (always with an icon or label, never colour alone).
+ */
+:root {
+  color-scheme: light;
+  --accent: #1f5fd1;
+  --link: var(--accent);
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --text: #191919;
+  --text-2: #666666;
+  --border: rgb(11 11 11 / 10%);
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #6aabf1;
+  --seq-4: #338ced;
+  --seq-5: #2370cd;
+  --seq-6: #1757ac;
+  --seq-7: #0e3d7e;
+  --div-a: #257de0;
+  --div-mid: #efefef;
+  --div-b: #ec4647;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --good-text: #006c10;
+  --warning-text: #7a5200;
+  --critical-text: #b3261e;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --radius: 12px;
+}
+
+/* Dark values are declared twice on purpose: OS preference, and the explicit toggle (which wins). */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    --link: color-mix(in srgb, var(--accent) 50%, #ffffff);
+    --page: #0b0b0b;
+    --surface: #191919;
+    --surface-2: #232323;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --border: rgb(255 255 255 / 10%);
+    --grid: #303030;
+    --axis: #474747;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
+    --div-mid: #383838;
+    --good-text: #53c556;
+    --warning-text: #fbb315;
+    --critical-text: #f0857f;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --link: color-mix(in srgb, var(--accent) 50%, #ffffff);
+  --page: #0b0b0b;
+  --surface: #191919;
+  --surface-2: #232323;
+  --text: #efefef;
+  --text-2: #9c9c9c;
+  --border: rgb(255 255 255 / 10%);
+  --grid: #303030;
+  --axis: #474747;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --div-mid: #383838;
+  --good-text: #53c556;
+  --warning-text: #fbb315;
+  --critical-text: #f0857f;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.5 var(--font);
+}
+a {
+  color: var(--link);
+  text-underline-offset: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+code,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+
+/* Page shell */
+.site-header {
+  padding-block: 28px 20px;
+}
+.site-header .top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.site-header h1 {
+  margin: 0;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.site-header .pitch {
+  margin: 6px 0 0;
+  max-width: 72ch;
+  color: var(--text-2);
+}
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.92rem;
+}
+main {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 32px;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: 20px 40px;
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+.site-footer p {
+  margin: 0 0 6px;
+}
+
+/* Surfaces and layout */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  min-width: 0;
+}
+.card > h2 {
+  margin: 0 0 2px;
+  font-size: 1.05rem;
+}
+.card > .sub {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.grid {
+  display: grid;
+  gap: 16px;
+}
+.grid.cols-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+.grid.cols-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+
+/* Stat tiles: label, value, optional note. Values are text-coloured, never series-coloured. */
+.stats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.stat {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.stat .label {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+.stat .value {
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.stat .note {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+
+/* Controls: one row above the charts they filter */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+}
+.controls label,
+.field {
+  display: grid;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 0.82rem;
+}
+select,
+input[type='number'],
+input[type='text'],
+input[type='file'],
+button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+input[type='range'] {
+  accent-color: var(--accent);
+  min-height: 38px;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  background: var(--surface-2);
+}
+button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #ffffff;
+}
+button.primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, #000000);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.seg label {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  color: var(--text);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.seg label + label {
+  border-left: 1px solid var(--axis);
+}
+.seg label:has(input:checked) {
+  background: var(--accent);
+  color: #ffffff;
+}
+.seg label:has(input:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Status pills: always icon/label plus colour */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pill.good {
+  background: color-mix(in srgb, var(--good) 15%, var(--surface));
+  color: var(--good-text);
+}
+.pill.warn {
+  background: color-mix(in srgb, var(--warning) 20%, var(--surface));
+  color: var(--warning-text);
+}
+.pill.bad {
+  background: color-mix(in srgb, var(--critical) 14%, var(--surface));
+  color: var(--critical-text);
+}
+
+/* Tables */
+.table-scroll {
+  overflow-x: auto;
+}
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+table.data th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--axis);
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+table.data td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--grid);
+  vertical-align: top;
+}
+table.data .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+table.data tbody tr:hover {
+  background: var(--surface-2);
+}
+
+/* Notes */
+.callout {
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 0.92rem;
+}
+.callout.simulated {
+  border-left-color: var(--warning);
+}
+.muted {
+  color: var(--text-2);
+}
+
+/* Charts: a sized box for a canvas or SVG, plus an always-present legend for 2+ series */
+.chart {
+  position: relative;
+  height: 320px;
+}
+.chart > canvas,
+.chart > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+.legend .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding-block-start: 20px;
+  }
+  .site-header h1 {
+    font-size: 1.35rem;
+  }
+  .card {
+    padding: 14px;
+  }
+  .chart {
+    height: 260px;
+  }
+  select,
+  input[type='number'],
+  input[type='text'],
+  button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* TrueMeasure additions */
+.photo-wrap {
+  min-width: 0;
+}
+.photo-wrap canvas {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+  cursor: crosshair;
+}
+.scene-box canvas {
+  outline-offset: 2px;
+}
+.chart.scene-box,
+.chart.plan-box {
+  height: 440px;
+}
+.gcase {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.gcase img,
+img.export {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.gcase .noimg {
+  display: grid;
+  place-items: center;
+  min-height: 90px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.gcase figcaption {
+  font-size: 0.85rem;
+}
+[hidden] {
+  display: none !important;
+}
