@@ -16,7 +16,7 @@
     "@types/node": "^22.0.0",
     "@types/three": "^0.187.0",
     "typescript": "^5.9.0",
-    "vite": "^8.4.1"
+    "vite": "^8.4.5"
   },
   "dependencies": {
     "three": "^0.187.0"
